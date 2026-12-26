@@ -5,7 +5,58 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Waffle Menü</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+  
+const hashParams = new URLSearchParams(
+  window.location.hash.substring(1)
+);
+
+if (hashParams.get("type") === "recovery") {
+  const menu = document.getElementById("menu");
+  const login = document.getElementById("login");
+
+  if (menu) menu.classList.add("hidden");
+  if (login) login.classList.remove("hidden");
+
+  login.innerHTML = `
+    <div class="panel">
+      <h2>Yeni Şifre Belirle</h2>
+      <form id="newPasswordForm">
+        <label>Yeni şifren</label>
+        <input id="newPassword" type="password" minlength="8" required>
+        <button class="btn" type="submit">Şifremi Güncelle</button>
+      </form>
+      <p id="passwordMessage"></p>
+    </div>
+  `;
+
+  db.auth.setSession({
+    access_token: hashParams.get("access_token"),
+    refresh_token: hashParams.get("refresh_token")
+  }).then(({ error }) => {
+    if (error) {
+      document.getElementById("passwordMessage").textContent =
+        "Bağlantı geçersiz veya süresi dolmuş. Yeni bağlantı isteyin.";
+    }
+  });
+
+  document.getElementById("newPasswordForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const password = document.getElementById("newPassword").value;
+    const { error } = await db.auth.updateUser({ password });
+
+    document.getElementById("passwordMessage").textContent = error
+      ? "Şifre güncellenemedi: " + error.message
+      : "Şifren başarıyla güncellendi! Artık giriş yapabilirsin.";
+
+    if (!error) {
+      history.replaceState(null, "", window.location.pathname);
+    }
+  });
+}
+
+</script>
 <style>
 :root{--brown:#4b2d20;--cream:#fff7eb;--gold:#c99555;--light:#f5e8d5}
 *{box-sizing:border-box}
