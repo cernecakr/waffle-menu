@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4b2d20">
+<title>Waffle Menu</title>
+<style>
+:root{--cream:#fff7eb;--paper:#fffdf8;--brown:#4b2d20;--milk:#8b5e45;--line:#ead9c7;--muted:#806b5d}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--brown);font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#4b2d20,#74462e);color:#fff7eb;text-align:center;padding:34px 18px 28px;border-radius:0 0 28px 28px}
+.logo{font-size:13px;letter-spacing:4px;text-transform:uppercase;opacity:.8}
+h1{font-family:Georgia,serif;font-size:42px;margin:9px 0 6px}
+header p{margin:0;color:#f3dfcb}
+main{max-width:760px;margin:24px auto;padding:0 16px 40px}
+.intro{text-align:center;color:var(--muted);font-size:14px;margin:0 0 24px}
+.category{font-family:Georgia,serif;font-size:25px;margin:26px 0 13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.item{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 14px #4b2d2010}
+.photo{height:132px;display:grid;place-items:center;font-size:58px;background:linear-gradient(135deg,#f5e4d0,#e9c8a5)}
+.details{padding:12px}
+.name{font-weight:700;font-size:16px;margin-bottom:5px}
+.desc{font-size:12px;line-height:1.4;color:var(--muted);min-height:34px}
+.price{font-weight:700;margin-top:9px;color:#74462e}
+.note{background:#f1e2d1;border-radius:16px;padding:16px;text-align:center;margin-top:28px;font-size:14px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:420px){h1{font-size:36px}.grid{gap:10px}.photo{height:112px}.details{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Tatlı bir mola</div>
+  <h1>Waffle Menu</h1>
+  <p>Çikolata, meyve ve mutluluk bir arada 🤎</p>
+</header>
+<main>
+  <p class="intro">Ürünlerimizi keşfedin. Siparişinizi garsonumuza verebilirsiniz.</p>
+  <h2 class="category">⭐ Favori Waffle’lar</h2>
+  <section class="grid">
+    <article class="item"><div class="photo">🧇🍓</div><div class="details"><div class="name">Çilek Rüyası</div><div class="desc">Sütlü çikolata, taze çilek ve pudra şekeri.</div><div class="price">₺ 180</div></div></article>
+    <article class="item"><div class="photo">🧇🍫</div><div class="details"><div class="name">Bitter Keyfi</div><div class="desc">Bitter çikolata, muz ve fındık parçaları.</div><div class="price">₺ 190</div></div></article>
+    <article class="item"><div class="photo">🧇🍌</div><div class="details"><div class="name">Muzlu Rüya</div><div class="desc">Sütlü çikolata, muz ve renkli draje.</div><div class="price">₺ 175</div></div></article>
+    <article class="item"><div class="photo">🧇🍪</div><div class="details"><div class="name">Cookie Love</div><div class="desc">Beyaz çikolata, bisküvi ve çikolata sosu.</div><div class="price">₺ 195</div></div></article>
+  </section>
+  <h2 class="category">🥤 İçecekler</h2>
+  <section class="grid">
+    <article class="item"><div class="photo">🥤</div><div class="details"><div class="name">Soğuk Kahve</div><div class="desc">Buz gibi, ferahlatıcı kahve.</div><div class="price">₺ 95</div></div></article>
+    <article class="item"><div class="photo">🍋</div><div class="details"><div class="name">Limonata</div><div class="desc">Ev yapımı limonata.</div><div class="price">₺ 75</div></div></article>
+  </section>
+  <div class="note"><strong>Afiyet olsun! 🤎</strong><br>Beğendiğiniz ürünleri sipariş vermek için garsonumuza iletebilirsiniz.</div>
+</main>
+<footer>Örnek dijital menü · Ürünler ve fiyatlar temsilidir.</footer>
+</body></html>
