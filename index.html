@@ -1,53 +1,441 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#4b2d20">
-<title>Waffle Menu</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waffle Menü</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--cream:#fff7eb;--paper:#fffdf8;--brown:#4b2d20;--milk:#8b5e45;--line:#ead9c7;--muted:#806b5d}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--brown);font-family:Arial,sans-serif}
-header{background:linear-gradient(135deg,#4b2d20,#74462e);color:#fff7eb;text-align:center;padding:34px 18px 28px;border-radius:0 0 28px 28px}
-.logo{font-size:13px;letter-spacing:4px;text-transform:uppercase;opacity:.8}
-h1{font-family:Georgia,serif;font-size:42px;margin:9px 0 6px}
-header p{margin:0;color:#f3dfcb}
-main{max-width:760px;margin:24px auto;padding:0 16px 40px}
-.intro{text-align:center;color:var(--muted);font-size:14px;margin:0 0 24px}
-.category{font-family:Georgia,serif;font-size:25px;margin:26px 0 13px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.item{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 14px #4b2d2010}
-.photo{height:132px;display:grid;place-items:center;font-size:58px;background:linear-gradient(135deg,#f5e4d0,#e9c8a5)}
-.details{padding:12px}
-.name{font-weight:700;font-size:16px;margin-bottom:5px}
-.desc{font-size:12px;line-height:1.4;color:var(--muted);min-height:34px}
-.price{font-weight:700;margin-top:9px;color:#74462e}
-.note{background:#f1e2d1;border-radius:16px;padding:16px;text-align:center;margin-top:28px;font-size:14px;line-height:1.5}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
-@media(max-width:420px){h1{font-size:36px}.grid{gap:10px}.photo{height:112px}.details{padding:10px}}
+:root{--brown:#4b2d20;--cream:#fff7eb;--gold:#c99555;--light:#f5e8d5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--brown);font-family:Arial,sans-serif}
+header{background:var(--brown);color:white;text-align:center;padding:30px 15px}
+header h1{font-family:Georgia,serif;font-size:36px;margin:0 0 8px}
+header p{margin:0;color:#f0d9bd}
+main{max-width:1050px;margin:auto;padding:24px 16px}
+h2{font-family:Georgia,serif}
+.categories{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}
+.categories button,.btn{border:0;border-radius:20px;padding:10px 17px;background:var(--brown);color:white;cursor:pointer}
+.categories button.active{background:var(--gold);color:#24160f}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{background:white;border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #4b2d2015}
+.card img{width:100%;height:175px;object-fit:cover;background:var(--light)}
+.card-content{padding:15px}
+.card h3{margin:0 0 8px}
+.card p{color:#806b5b;min-height:35px;font-size:14px}
+.price{font-size:19px;font-weight:bold;color:#9a592b}
+.empty{text-align:center;padding:40px;color:#806b5b}
+footer{text-align:center;padding:25px;color:#806b5b}
+.admin-link{display:block;text-align:center;color:#fff7eb;font-size:12px;margin-top:14px;text-decoration:none;opacity:.7}
+.panel{background:white;border-radius:15px;padding:20px;margin:20px 0;box-shadow:0 3px 12px #4b2d2015}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ddcbb7;border-radius:8px;font:inherit}
+label{font-size:14px;font-weight:bold}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.admin-product{display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee;padding:12px 0}
+.admin-product img{width:65px;height:65px;object-fit:cover;border-radius:8px}
+.admin-product .info{flex:1}
+.danger{background:#a53d32}
+.secondary{background:#8a7666}
+.hidden{display:none!important}
+button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.admin-product{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">Tatlı bir mola</div>
-  <h1>Waffle Menu</h1>
-  <p>Çikolata, meyve ve mutluluk bir arada 🤎</p>
+<h1>Waffle Menü</h1>
+<p>Mutluluğun en tatlı hali 🍓</p>
+<a class="admin-link" href="#admin">Yönetici Girişi</a>
 </header>
+
 <main>
-  <p class="intro">Ürünlerimizi keşfedin. Siparişinizi garsonumuza verebilirsiniz.</p>
-  <h2 class="category">⭐ Favori Waffle’lar</h2>
-  <section class="grid">
-    <article class="item"><div class="photo">🧇🍓</div><div class="details"><div class="name">Çilek Rüyası</div><div class="desc">Sütlü çikolata, taze çilek ve pudra şekeri.</div><div class="price">₺ 180</div></div></article>
-    <article class="item"><div class="photo">🧇🍫</div><div class="details"><div class="name">Bitter Keyfi</div><div class="desc">Bitter çikolata, muz ve fındık parçaları.</div><div class="price">₺ 190</div></div></article>
-    <article class="item"><div class="photo">🧇🍌</div><div class="details"><div class="name">Muzlu Rüya</div><div class="desc">Sütlü çikolata, muz ve renkli draje.</div><div class="price">₺ 175</div></div></article>
-    <article class="item"><div class="photo">🧇🍪</div><div class="details"><div class="name">Cookie Love</div><div class="desc">Beyaz çikolata, bisküvi ve çikolata sosu.</div><div class="price">₺ 195</div></div></article>
-  </section>
-  <h2 class="category">🥤 İçecekler</h2>
-  <section class="grid">
-    <article class="item"><div class="photo">🥤</div><div class="details"><div class="name">Soğuk Kahve</div><div class="desc">Buz gibi, ferahlatıcı kahve.</div><div class="price">₺ 95</div></div></article>
-    <article class="item"><div class="photo">🍋</div><div class="details"><div class="name">Limonata</div><div class="desc">Ev yapımı limonata.</div><div class="price">₺ 75</div></div></article>
-  </section>
-  <div class="note"><strong>Afiyet olsun! 🤎</strong><br>Beğendiğiniz ürünleri sipariş vermek için garsonumuza iletebilirsiniz.</div>
+<section id="menu">
+<h2>Menümüz</h2>
+<p>En sevdiğiniz tatlarla hazırlanan lezzetlerimizi keşfedin.</p>
+<div id="categories" class="categories"></div>
+<div id="products" class="products"><div class="empty">Menümüz yükleniyor...</div></div>
+</section>
+
+<section id="login" class="hidden">
+<div class="panel">
+<h2>Yönetici Girişi</h2>
+<p>Menüyü düzenlemek için giriş yapın.</p>
+<form id="loginForm">
+<label>E-posta</label>
+<input id="email" type="email" required autocomplete="username">
+<label>Şifre</label>
+<input id="password" type="password" required autocomplete="current-password">
+<button class="btn" type="submit">Giriş Yap</button>
+</form>
+<p id="loginMessage"></p>
+<a href="#" >← Menüye dön</a>
+</div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h2>Yönetim Paneli</h2>
+<p>Menünüzü buradan düzenleyebilirsiniz.</p>
+<button id="logout" class="btn secondary">Çıkış Yap</button>
+</div>
+
+<div class="panel">
+<h2>Kategori Ekle</h2>
+<form id="categoryForm">
+<label>Kategori adı</label>
+<input id="categoryName" placeholder="Örn. Waffle Çeşitleri" required>
+<button class="btn" type="submit">Kategori Ekle</button>
+</form>
+</div>
+
+<div class="panel">
+<h2 id="productFormTitle">Yeni Ürün Ekle</h2>
+<form id="productForm">
+<input type="hidden" id="productId">
+<label>Ürün adı</label>
+<input id="productName" placeholder="Örn. Çilekli Waffle" required>
+<label>Açıklama</label>
+<textarea id="productDescription" placeholder="Ürün açıklaması"></textarea>
+<div class="form-grid">
+<div>
+<label>Fiyat (₺)</label>
+<input id="productPrice" type="number" min="0" step="0.01" required>
+</div>
+<div>
+<label>Kategori</label>
+<select id="productCategory"></select>
+</div>
+</div>
+<label>Ürün fotoğrafı</label>
+<input id="productImage" type="file" accept="image/*">
+<label><input id="productAvailable" type="checkbox" checked style="width:auto"> Satışta</label>
+<br><br>
+<button class="btn" type="submit">Kaydet</button>
+<button class="btn secondary hidden" type="button" id="cancelEdit">Vazgeç</button>
+<p id="productMessage"></p>
+</form>
+</div>
+
+<div class="panel">
+<h2>Ürünler</h2>
+<div id="adminProducts">Ürünler yükleniyor...</div>
+</div>
+
+<div class="panel">
+<h2>Kategoriler</h2>
+<div id="adminCategories"></div>
+</div>
+</section>
 </main>
-<footer>Örnek dijital menü · Ürünler ve fiyatlar temsilidir.</footer>
-</body></html>
+<footer>Afiyet olsun 🤎</footer>
+
+<script>
+const SUPABASE_URL = "https://supavpbdiolgrijzkvbz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LIFdbX-WqgA12cj8LfpIKQ_Yi03zUPQ";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const BUCKET = "product-images";
+
+let categories = [];
+let products = [];
+let selectedCategory = "all";
+let currentUser = null;
+
+const $ = id => document.getElementById(id);
+const money = value => Number(value).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2}) + " ₺";
+
+function showPage(page){
+  ["menu","login","dashboard"].forEach(id => $(id).classList.add("hidden"));
+  $(page).classList.remove("hidden");
+}
+
+function escapeHTML(value=""){
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+async function loadMenu(){
+  const [catResult,prodResult] = await Promise.all([
+    db.from("categories").select("*").order("sort_order"),
+    db.from("products").select("*").order("sort_order")
+  ]);
+
+  if(catResult.error || prodResult.error){
+    $("products").innerHTML='<div class="empty">Menü yüklenemedi. Lütfen daha sonra tekrar deneyin.</div>';
+    console.error(catResult.error || prodResult.error);
+    return;
+  }
+
+  categories = catResult.data || [];
+  products = prodResult.data || [];
+  renderMenu();
+}
+
+function renderMenu(){
+  const activeCategories = categories.filter(c=>c.is_active);
+  const availableProducts = products.filter(p=>p.is_available);
+
+  $("categories").innerHTML =
+    `<button class="${selectedCategory==="all"?"active":""}" data-cat="all">Tümü</button>` +
+    activeCategories.map(c=>
+      `<button class="${selectedCategory===c.id?"active":""}" data-cat="${c.id}">${escapeHTML(c.name)}</button>`
+    ).join("");
+
+  $("categories").querySelectorAll("button").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      selectedCategory=btn.dataset.cat;
+      renderMenu();
+    });
+  });
+
+  const visible = availableProducts.filter(p=>
+    selectedCategory==="all" || p.category_id===selectedCategory
+  );
+
+  $("products").innerHTML = visible.length ? visible.map(p=>`
+    <article class="card">
+      ${p.image_url
+        ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}">`
+        : `<div style="height:175px;display:grid;place-items:center;background:#f5e8d5;font-size:48px">🧇</div>`}
+      <div class="card-content">
+        <h3>${escapeHTML(p.name)}</h3>
+        <p>${escapeHTML(p.description || "")}</p>
+        <div class="price">${money(p.price)}</div>
+      </div>
+    </article>
+  `).join("") : '<div class="empty">Bu kategoride henüz ürün bulunmuyor.</div>';
+}
+
+async function checkSession(){
+  const {data} = await db.auth.getSession();
+  currentUser = data.session?.user || null;
+
+  if(location.hash==="#admin"){
+    if(currentUser){
+      await checkAdmin();
+    }else{
+      showPage("login");
+    }
+  }else{
+    showPage("menu");
+  }
+}
+
+async function checkAdmin(){
+  const {data,error} = await db.from("admin_users")
+    .select("user_id")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(error || !data){
+    await db.auth.signOut();
+    currentUser=null;
+    showPage("login");
+    $("loginMessage").textContent="Bu hesap yönetici olarak yetkilendirilmemiş.";
+    return;
+  }
+
+  showPage("dashboard");
+  await loadAdmin();
+}
+
+async function loadAdmin(){
+  const [catResult,prodResult] = await Promise.all([
+    db.from("categories").select("*").order("sort_order"),
+    db.from("products").select("*").order("created_at",{ascending:false})
+  ]);
+
+  if(catResult.error || prodResult.error){
+    alert("Veriler yüklenemedi. Lütfen tekrar deneyin.");
+    return;
+  }
+
+  categories=catResult.data || [];
+  products=prodResult.data || [];
+
+  $("productCategory").innerHTML =
+    '<option value="">Kategori seçin</option>' +
+    categories.map(c=>`<option value="${c.id}">${escapeHTML(c.name)}</option>`).join("");
+
+  $("adminProducts").innerHTML=products.length ? products.map(p=>`
+    <div class="admin-product">
+      ${p.image_url ? `<img src="${escapeHTML(p.image_url)}" alt="">` : `<div style="width:65px;height:65px;background:#f5e8d5;border-radius:8px;display:grid;place-items:center">🧇</div>`}
+      <div class="info">
+        <strong>${escapeHTML(p.name)}</strong><br>
+        ${money(p.price)} · ${p.is_available?"Satışta":"Satışta değil"}
+      </div>
+      <button class="btn secondary" data-edit="${p.id}">Düzenle</button>
+      <button class="btn danger" data-delete="${p.id}">Sil</button>
+    </div>
+  `).join("") : "Henüz ürün eklenmemiş.";
+
+  $("adminProducts").querySelectorAll("[data-edit]").forEach(b=>
+    b.addEventListener("click",()=>editProduct(b.dataset.edit))
+  );
+  $("adminProducts").querySelectorAll("[data-delete]").forEach(b=>
+    b.addEventListener("click",()=>deleteProduct(b.dataset.delete))
+  );
+
+  $("adminCategories").innerHTML=categories.length ? categories.map(c=>`
+    <div class="admin-product">
+      <div class="info"><strong>${escapeHTML(c.name)}</strong></div>
+      <button class="btn secondary" data-toggle="${c.id}">${c.is_active?"Gizle":"Göster"}</button>
+      <button class="btn danger" data-category-delete="${c.id}">Sil</button>
+    </div>
+  `).join("") : "Henüz kategori yok.";
+
+  $("adminCategories").querySelectorAll("[data-toggle]").forEach(b=>
+    b.addEventListener("click",()=>toggleCategory(b.dataset.toggle))
+  );
+  $("adminCategories").querySelectorAll("[data-category-delete]").forEach(b=>
+    b.addEventListener("click",()=>deleteCategory(b.dataset.categoryDelete))
+  );
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  $("loginMessage").textContent="Giriş yapılıyor...";
+  const {data,error}=await db.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+
+  if(error){
+    $("loginMessage").textContent="Giriş başarısız. E-posta veya şifreni kontrol et.";
+    return;
+  }
+
+  currentUser=data.user;
+  await checkAdmin();
+});
+
+$("logout").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  currentUser=null;
+  location.hash="";
+  showPage("menu");
+});
+
+$("categoryForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name=$("categoryName").value.trim();
+  const {error}=await db.from("categories").insert({name});
+  if(error){alert("Kategori eklenemedi: "+error.message);return;}
+  $("categoryName").value="";
+  await loadAdmin();
+  await loadMenu();
+});
+
+$("productForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  $("productMessage").textContent="Kaydediliyor...";
+
+  const id=$("productId").value;
+  const name=$("productName").value.trim();
+  const description=$("productDescription").value.trim();
+  const price=Number($("productPrice").value);
+  const categoryId=$("productCategory").value || null;
+  const is_available=$("productAvailable").checked;
+
+  if(!Number.isFinite(price) || price<0){
+    $("productMessage").textContent="Geçerli bir fiyat girin.";
+    return;
+  }
+
+  let image_url=null;
+  const oldProduct=products.find(p=>p.id===id);
+  image_url=oldProduct?.image_url || null;
+
+  const file=$("productImage").files[0];
+  if(file){
+    if(!file.type.startsWith("image/")){
+      $("productMessage").textContent="Lütfen bir fotoğraf seçin.";
+      return;
+    }
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+    const path=`${currentUser.id}/${Date.now()}-${safeName}`;
+    const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file);
+    if(uploadError){
+      $("productMessage").textContent="Fotoğraf yüklenemedi: "+uploadError.message;
+      return;
+    }
+    const {data:urlData}=db.storage.from(BUCKET).getPublicUrl(path);
+    image_url=urlData.publicUrl;
+  }
+
+  const record={name,description,price,category_id:categoryId,is_available,image_url};
+
+  const result=id
+    ? await db.from("products").update(record).eq("id",id)
+    : await db.from("products").insert(record);
+
+  if(result.error){
+    $("productMessage").textContent="Kaydedilemedi: "+result.error.message;
+    return;
+  }
+
+  resetProductForm();
+  $("productMessage").textContent="Ürün başarıyla kaydedildi!";
+  await loadAdmin();
+  await loadMenu();
+});
+
+function editProduct(id){
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+  $("productId").value=p.id;
+  $("productName").value=p.name;
+  $("productDescription").value=p.description || "";
+  $("productPrice").value=p.price;
+  $("productCategory").value=p.category_id || "";
+  $("productAvailable").checked=p.is_available;
+  $("productFormTitle").textContent="Ürünü Düzenle";
+  $("cancelEdit").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetProductForm(){
+  $("productForm").reset();
+  $("productId").value="";
+  $("productFormTitle").textContent="Yeni Ürün Ekle";
+  $("cancelEdit").classList.add("hidden");
+}
+
+$("cancelEdit").addEventListener("click",resetProductForm);
+
+async function deleteProduct(id){
+  if(!confirm("Bu ürünü silmek istediğine emin misin?"))return;
+  const {error}=await db.from("products").delete().eq("id",id);
+  if(error){alert("Silinemedi: "+error.message);return;}
+  await loadAdmin();
+  await loadMenu();
+}
+
+async function toggleCategory(id){
+  const c=categories.find(x=>x.id===id);
+  if(!c)return;
+  const {error}=await db.from("categories").update({is_active:!c.is_active}).eq("id",id);
+  if(error){alert(error.message);return;}
+  await loadAdmin();
+  await loadMenu();
+}
+
+async function deleteCategory(id){
+  if(!confirm("Bu kategoriyi silmek istiyor musun? Ürünler kategorisiz kalabilir."))return;
+  const {error}=await db.from("categories").delete().eq("id",id);
+  if(error){alert("Kategori silinemedi: "+error.message);return;}
+  await loadAdmin();
+  await loadMenu();
+}
+
+window.addEventListener("hashchange",checkSession);
+db.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user || null;
+});
+loadMenu();
+checkSession();
+</script>
+</body>
+</html>
