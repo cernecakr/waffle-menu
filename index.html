@@ -5,58 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Waffle Menü</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-  
-const hashParams = new URLSearchParams(
-  window.location.hash.substring(1)
-);
 
-if (hashParams.get("type") === "recovery") {
-  const menu = document.getElementById("menu");
-  const login = document.getElementById("login");
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  if (menu) menu.classList.add("hidden");
-  if (login) login.classList.remove("hidden");
-
-  login.innerHTML = `
-    <div class="panel">
-      <h2>Yeni Şifre Belirle</h2>
-      <form id="newPasswordForm">
-        <label>Yeni şifren</label>
-        <input id="newPassword" type="password" minlength="8" required>
-        <button class="btn" type="submit">Şifremi Güncelle</button>
-      </form>
-      <p id="passwordMessage"></p>
-    </div>
-  `;
-
-  db.auth.setSession({
-    access_token: hashParams.get("access_token"),
-    refresh_token: hashParams.get("refresh_token")
-  }).then(({ error }) => {
-    if (error) {
-      document.getElementById("passwordMessage").textContent =
-        "Bağlantı geçersiz veya süresi dolmuş. Yeni bağlantı isteyin.";
-    }
-  });
-
-  document.getElementById("newPasswordForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const password = document.getElementById("newPassword").value;
-    const { error } = await db.auth.updateUser({ password });
-
-    document.getElementById("passwordMessage").textContent = error
-      ? "Şifre güncellenemedi: " + error.message
-      : "Şifren başarıyla güncellendi! Artık giriş yapabilirsin.";
-
-    if (!error) {
-      history.replaceState(null, "", window.location.pathname);
-    }
-  });
-}
-
-</script>
 <style>
 :root{--brown:#4b2d20;--cream:#fff7eb;--gold:#c99555;--light:#f5e8d5}
 *{box-sizing:border-box}
@@ -90,10 +41,13 @@ label{font-size:14px;font-weight:bold}
 .secondary{background:#8a7666}
 .hidden{display:none!important}
 button:disabled{opacity:.5;cursor:not-allowed}
+.message{margin-top:12px;line-height:1.5}
 @media(max-width:600px){.form-grid{grid-template-columns:1fr}.admin-product{flex-wrap:wrap}}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>Waffle Menü</h1>
 <p>Mutluluğun en tatlı hali 🍓</p>
@@ -101,11 +55,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </header>
 
 <main>
+
 <section id="menu">
 <h2>Menümüz</h2>
 <p>En sevdiğiniz tatlarla hazırlanan lezzetlerimizi keşfedin.</p>
 <div id="categories" class="categories"></div>
-<div id="products" class="products"><div class="empty">Menümüz yükleniyor...</div></div>
+<div id="products" class="products">
+<div class="empty">Menümüz yükleniyor...</div>
+</div>
 </section>
 
 <section id="login" class="hidden">
@@ -119,12 +76,28 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <input id="password" type="password" required autocomplete="current-password">
 <button class="btn" type="submit">Giriş Yap</button>
 </form>
-<p id="loginMessage"></p>
-<a href="#" >← Menüye dön</a>
+<p id="loginMessage" class="message"></p>
+<a href="#" id="backToMenu">← Menüye dön</a>
+</div>
+</section>
+
+<section id="reset" class="hidden">
+<div class="panel">
+<h2>Yeni Şifre Belirle</h2>
+<p>Yönetici hesabın için yeni bir şifre oluştur.</p>
+<form id="resetForm">
+<label>Yeni şifre</label>
+<input id="newPassword" type="password" minlength="8" required autocomplete="new-password">
+<label>Yeni şifre tekrar</label>
+<input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password">
+<button class="btn" id="resetButton" type="submit">Şifremi Güncelle</button>
+</form>
+<p id="resetMessage" class="message"></p>
 </div>
 </section>
 
 <section id="dashboard" class="hidden">
+
 <div class="panel">
 <h2>Yönetim Paneli</h2>
 <p>Menünüzü buradan düzenleyebilirsiniz.</p>
@@ -177,8 +150,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <h2>Kategoriler</h2>
 <div id="adminCategories"></div>
 </div>
+
 </section>
 </main>
+
 <footer>Afiyet olsun 🤎</footer>
 
 <script>
@@ -192,18 +167,30 @@ let categories = [];
 let products = [];
 let selectedCategory = "all";
 let currentUser = null;
+let recoveryMode = false;
 
 const $ = id => document.getElementById(id);
-const money = value => Number(value).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2}) + " ₺";
+
+const money = value =>
+  Number(value).toLocaleString("tr-TR",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  }) + " ₺";
 
 function showPage(page){
-  ["menu","login","dashboard"].forEach(id => $(id).classList.add("hidden"));
+  ["menu","login","reset","dashboard"].forEach(id =>
+    $(id).classList.add("hidden")
+  );
   $(page).classList.remove("hidden");
 }
 
 function escapeHTML(value=""){
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[c]);
 }
 
@@ -214,7 +201,8 @@ async function loadMenu(){
   ]);
 
   if(catResult.error || prodResult.error){
-    $("products").innerHTML='<div class="empty">Menü yüklenemedi. Lütfen daha sonra tekrar deneyin.</div>';
+    $("products").innerHTML =
+      '<div class="empty">Menü yüklenemedi. Lütfen daha sonra tekrar deneyin.</div>';
     console.error(catResult.error || prodResult.error);
     return;
   }
@@ -256,11 +244,28 @@ function renderMenu(){
         <div class="price">${money(p.price)}</div>
       </div>
     </article>
-  `).join("") : '<div class="empty">Bu kategoride henüz ürün bulunmuyor.</div>';
+  `).join("") :
+  '<div class="empty">Bu kategoride henüz ürün bulunmuyor.</div>';
 }
 
 async function checkSession(){
-  const {data} = await db.auth.getSession();
+  const hashParams = new URLSearchParams(
+    window.location.hash.substring(1)
+  );
+
+  if(hashParams.get("type")==="recovery" || recoveryMode){
+    recoveryMode=true;
+    showPage("reset");
+    return;
+  }
+
+  const {data,error} = await db.auth.getSession();
+
+  if(error){
+    showPage("login");
+    return;
+  }
+
   currentUser = data.session?.user || null;
 
   if(location.hash==="#admin"){
@@ -275,6 +280,11 @@ async function checkSession(){
 }
 
 async function checkAdmin(){
+  if(!currentUser){
+    showPage("login");
+    return;
+  }
+
   const {data,error} = await db.from("admin_users")
     .select("user_id")
     .eq("user_id",currentUser.id)
@@ -284,7 +294,8 @@ async function checkAdmin(){
     await db.auth.signOut();
     currentUser=null;
     showPage("login");
-    $("loginMessage").textContent="Bu hesap yönetici olarak yetkilendirilmemiş.";
+    $("loginMessage").textContent =
+      "Bu hesap yönetici olarak yetkilendirilmemiş.";
     return;
   }
 
@@ -308,11 +319,15 @@ async function loadAdmin(){
 
   $("productCategory").innerHTML =
     '<option value="">Kategori seçin</option>' +
-    categories.map(c=>`<option value="${c.id}">${escapeHTML(c.name)}</option>`).join("");
+    categories.map(c=>
+      `<option value="${c.id}">${escapeHTML(c.name)}</option>`
+    ).join("");
 
   $("adminProducts").innerHTML=products.length ? products.map(p=>`
     <div class="admin-product">
-      ${p.image_url ? `<img src="${escapeHTML(p.image_url)}" alt="">` : `<div style="width:65px;height:65px;background:#f5e8d5;border-radius:8px;display:grid;place-items:center">🧇</div>`}
+      ${p.image_url
+        ? `<img src="${escapeHTML(p.image_url)}" alt="">`
+        : `<div style="width:65px;height:65px;background:#f5e8d5;border-radius:8px;display:grid;place-items:center">🧇</div>`}
       <div class="info">
         <strong>${escapeHTML(p.name)}</strong><br>
         ${money(p.price)} · ${p.is_available?"Satışta":"Satışta değil"}
@@ -325,6 +340,7 @@ async function loadAdmin(){
   $("adminProducts").querySelectorAll("[data-edit]").forEach(b=>
     b.addEventListener("click",()=>editProduct(b.dataset.edit))
   );
+
   $("adminProducts").querySelectorAll("[data-delete]").forEach(b=>
     b.addEventListener("click",()=>deleteProduct(b.dataset.delete))
   );
@@ -340,27 +356,90 @@ async function loadAdmin(){
   $("adminCategories").querySelectorAll("[data-toggle]").forEach(b=>
     b.addEventListener("click",()=>toggleCategory(b.dataset.toggle))
   );
+
   $("adminCategories").querySelectorAll("[data-category-delete]").forEach(b=>
     b.addEventListener("click",()=>deleteCategory(b.dataset.categoryDelete))
   );
 }
 
+/* YÖNETİCİ GİRİŞİ */
+
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
   $("loginMessage").textContent="Giriş yapılıyor...";
+
   const {data,error}=await db.auth.signInWithPassword({
     email:$("email").value.trim(),
     password:$("password").value
   });
 
   if(error){
-    $("loginMessage").textContent="Giriş başarısız. E-posta veya şifreni kontrol et.";
+    $("loginMessage").textContent =
+      "Giriş başarısız. E-posta veya şifreni kontrol et.";
     return;
   }
 
   currentUser=data.user;
   await checkAdmin();
 });
+
+$("backToMenu").addEventListener("click",()=>{
+  location.hash="";
+  showPage("menu");
+});
+
+/* ŞİFRE YENİLEME */
+
+$("resetForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const password=$("newPassword").value;
+  const confirmation=$("confirmPassword").value;
+
+  if(password.length<8){
+    $("resetMessage").textContent =
+      "Şifren en az 8 karakter olmalı.";
+    return;
+  }
+
+  if(password!==confirmation){
+    $("resetMessage").textContent =
+      "Girdiğin şifreler aynı değil.";
+    return;
+  }
+
+  $("resetButton").disabled=true;
+  $("resetMessage").textContent="Şifren güncelleniyor...";
+
+  const {error}=await db.auth.updateUser({
+    password:password
+  });
+
+  $("resetButton").disabled=false;
+
+  if(error){
+    $("resetMessage").textContent =
+      "Şifre güncellenemedi: "+error.message;
+    return;
+  }
+
+  $("resetMessage").textContent =
+    "Şifren başarıyla güncellendi! Giriş ekranına yönlendiriliyorsun.";
+
+  await db.auth.signOut();
+  currentUser=null;
+  recoveryMode=false;
+
+  history.replaceState(null,"",window.location.pathname);
+
+  setTimeout(()=>{
+    showPage("login");
+    $("loginMessage").textContent =
+      "Yeni şifrenle giriş yapabilirsin.";
+  },1500);
+});
+
+/* ÇIKIŞ */
 
 $("logout").addEventListener("click",async()=>{
   await db.auth.signOut();
@@ -369,15 +448,25 @@ $("logout").addEventListener("click",async()=>{
   showPage("menu");
 });
 
+/* KATEGORİ EKLEME */
+
 $("categoryForm").addEventListener("submit",async e=>{
   e.preventDefault();
+
   const name=$("categoryName").value.trim();
   const {error}=await db.from("categories").insert({name});
-  if(error){alert("Kategori eklenemedi: "+error.message);return;}
+
+  if(error){
+    alert("Kategori eklenemedi: "+error.message);
+    return;
+  }
+
   $("categoryName").value="";
   await loadAdmin();
   await loadMenu();
 });
+
+/* ÜRÜN EKLEME VE DÜZENLEME */
 
 $("productForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -400,30 +489,45 @@ $("productForm").addEventListener("submit",async e=>{
   image_url=oldProduct?.image_url || null;
 
   const file=$("productImage").files[0];
+
   if(file){
     if(!file.type.startsWith("image/")){
       $("productMessage").textContent="Lütfen bir fotoğraf seçin.";
       return;
     }
+
     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
     const path=`${currentUser.id}/${Date.now()}-${safeName}`;
-    const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file);
+
+    const {error:uploadError}=await db.storage
+      .from(BUCKET).upload(path,file);
+
     if(uploadError){
-      $("productMessage").textContent="Fotoğraf yüklenemedi: "+uploadError.message;
+      $("productMessage").textContent =
+        "Fotoğraf yüklenemedi: "+uploadError.message;
       return;
     }
+
     const {data:urlData}=db.storage.from(BUCKET).getPublicUrl(path);
     image_url=urlData.publicUrl;
   }
 
-  const record={name,description,price,category_id:categoryId,is_available,image_url};
+  const record={
+    name,
+    description,
+    price,
+    category_id:categoryId,
+    is_available,
+    image_url
+  };
 
   const result=id
     ? await db.from("products").update(record).eq("id",id)
     : await db.from("products").insert(record);
 
   if(result.error){
-    $("productMessage").textContent="Kaydedilemedi: "+result.error.message;
+    $("productMessage").textContent =
+      "Kaydedilemedi: "+result.error.message;
     return;
   }
 
@@ -436,6 +540,7 @@ $("productForm").addEventListener("submit",async e=>{
 function editProduct(id){
   const p=products.find(x=>x.id===id);
   if(!p)return;
+
   $("productId").value=p.id;
   $("productName").value=p.name;
   $("productDescription").value=p.description || "";
@@ -444,6 +549,7 @@ function editProduct(id){
   $("productAvailable").checked=p.is_available;
   $("productFormTitle").textContent="Ürünü Düzenle";
   $("cancelEdit").classList.remove("hidden");
+
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -456,37 +562,74 @@ function resetProductForm(){
 
 $("cancelEdit").addEventListener("click",resetProductForm);
 
+/* ÜRÜN SİLME */
+
 async function deleteProduct(id){
   if(!confirm("Bu ürünü silmek istediğine emin misin?"))return;
+
   const {error}=await db.from("products").delete().eq("id",id);
-  if(error){alert("Silinemedi: "+error.message);return;}
+
+  if(error){
+    alert("Silinemedi: "+error.message);
+    return;
+  }
+
   await loadAdmin();
   await loadMenu();
 }
+
+/* KATEGORİ GÖRÜNÜRLÜĞÜ */
 
 async function toggleCategory(id){
   const c=categories.find(x=>x.id===id);
   if(!c)return;
-  const {error}=await db.from("categories").update({is_active:!c.is_active}).eq("id",id);
-  if(error){alert(error.message);return;}
+
+  const {error}=await db.from("categories")
+    .update({is_active:!c.is_active}).eq("id",id);
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
   await loadAdmin();
   await loadMenu();
 }
+
+/* KATEGORİ SİLME */
 
 async function deleteCategory(id){
   if(!confirm("Bu kategoriyi silmek istiyor musun? Ürünler kategorisiz kalabilir."))return;
+
   const {error}=await db.from("categories").delete().eq("id",id);
-  if(error){alert("Kategori silinemedi: "+error.message);return;}
+
+  if(error){
+    alert("Kategori silinemedi: "+error.message);
+    return;
+  }
+
   await loadAdmin();
   await loadMenu();
 }
 
-window.addEventListener("hashchange",checkSession);
-db.auth.onAuthStateChange((_event,session)=>{
+/* SUPABASE OTURUM VE ŞİFRE YENİLEME TAKİBİ */
+
+db.auth.onAuthStateChange((event,session)=>{
   currentUser=session?.user || null;
+
+  if(event==="PASSWORD_RECOVERY"){
+    recoveryMode=true;
+    showPage("reset");
+  }
 });
+
+window.addEventListener("hashchange",()=>{
+  checkSession();
+});
+
 loadMenu();
 checkSession();
+
 </script>
 </body>
 </html>
